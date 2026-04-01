@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and role information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Full name of the user" },
+        "email": { "type": "string", "format": "email", "description": "User email address" },
+        "role": { "type": "string", "enum": ["Technician", "Auditor", "Admin"], "description": "User role for RBAC" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account creation timestamp" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Machine": {
+      "title": "Machine",
+      "description": "Industrial machine asset",
+      "type": "object",
+      "properties": {
+        "machineId": { "type": "string", "description": "Unique machine identifier" },
+        "name": { "type": "string", "description": "Machine name" },
+        "location": { "type": "string", "description": "Facility location" },
+        "status": { "type": "string", "enum": ["OK", "WARNING", "FAIL"], "description": "Current calibration status" },
+        "lastCalibrationDate": { "type": "string", "format": "date-time", "description": "Last calibration timestamp" },
+        "nextCalibrationDate": { "type": "string", "format": "date-time", "description": "Next calibration due date" },
+        "qrCodeId": { "type": "string", "description": "Associated QR code identifier" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Registration timestamp" }
+      },
+      "required": ["machineId", "name", "location", "status"]
+    },
+    "CalibrationRecord": {
+      "title": "Calibration Record",
+      "description": "Record of a calibration event",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "description": "Unique record identifier" },
+        "machineId": { "type": "string", "description": "Associated machine ID" },
+        "date": { "type": "string", "format": "date-time", "description": "Calibration date" },
+        "observedValues": { "type": "object", "description": "JSON of observed values" },
+        "standardValues": { "type": "object", "description": "JSON of standard values" },
+        "errors": { "type": "object", "description": "JSON of calculated errors" },
+        "status": { "type": "string", "enum": ["OK", "WARNING", "FAIL"], "description": "Calibration result status" },
+        "temperature": { "type": "number", "description": "Ambient temperature" },
+        "humidity": { "type": "number", "description": "Ambient humidity" },
+        "observationText": { "type": "string", "description": "Technician notes" },
+        "createdBy": { "type": "string", "description": "UID of the technician" },
+        "verifiedBy": { "type": "string", "description": "UID of the auditor" },
+        "isVerified": { "type": "boolean", "description": "Whether the record is approved" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submission timestamp" }
+      },
+      "required": ["recordId", "machineId", "date", "status", "createdBy"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "System audit trail",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "description": "Unique log identifier" },
+        "userId": { "type": "string", "description": "UID of the user who performed the action" },
+        "action": { "type": "string", "description": "Action performed" },
+        "entityType": { "type": "string", "description": "Type of entity affected" },
+        "entityId": { "type": "string", "description": "ID of the entity affected" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Action timestamp" }
+      },
+      "required": ["logId", "userId", "action", "entityType", "entityId", "timestamp"]
+    },
+    "MasterInstrument": {
+      "title": "Master Instrument",
+      "description": "Reference instrument used for calibration",
+      "type": "object",
+      "properties": {
+        "instrumentId": { "type": "string", "description": "Unique instrument identifier" },
+        "name": { "type": "string", "description": "Instrument name" },
+        "calibrationValidity": { "type": "string", "format": "date-time", "description": "Validity expiration" },
+        "details": { "type": "string", "description": "Additional details" }
+      },
+      "required": ["instrumentId", "name", "calibrationValidity"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/machines/{machineId}": { "schema": "Machine", "description": "Machine inventory" },
+    "/calibration_records/{recordId}": { "schema": "CalibrationRecord", "description": "Calibration records" },
+    "/audit_logs/{logId}": { "schema": "AuditLog", "description": "System audit trail" },
+    "/master_instruments/{instrumentId}": { "schema": "MasterInstrument", "description": "Reference instruments" }
+  }
+}
